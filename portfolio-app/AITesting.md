@@ -241,3 +241,86 @@ Rapid task creation was tested manually and does not establish how the applicati
 The final test design, execution instructions, and actual results are documented in:
 
 - [BlackBoxTesting.md](BlackBoxTesting.md)
+
+## AI-03: Defect Management
+
+**Tester:** Nathaniel Davis
+**AI Tool:** ChatGPT
+
+### Testing Activity
+
+Creating a plan of corrections for the defects found during white-box and black-box testing.
+
+### Context Provided
+
+Testing produced two distinct defects. The Task Manager accepts empty and whitespace-only task titles, and `useLocalStorage` throws a `SyntaxError` when the saved `tasks` value is malformed JSON. Both were found by the white-box suite (TW-04 and TW-10) and confirmed independently by black-box testing. The Counter's Increment Twice behavior is an intentional demonstration and was excluded from the plan.
+
+The defects were documented in `DEFECT_MANAGEMENT.md`. I wanted a clear, ordered plan for correcting them and confirming the corrections without breaking the tests that already passed.
+
+### Prompt
+
+I'm working on the defect management portion of my software testing final. Our testing found two defects in the React portfolio application:
+
+- The Task Manager adds a task when the input is empty or contains only spaces.
+- The `useLocalStorage` hook crashes when the saved data is malformed JSON.
+
+Review the defect reports in `DEFECT_MANAGEMENT.md` and the related test cases (TW-04, TW-10, TM-07, TM-08, and TM-14). Help me create a plan of corrections that includes the recommended change for each defect, the order in which to make them, the tests to rerun to confirm each correction, and any side effects to watch for.
+
+The Counter's Increment Twice behavior is an intentional demonstration and should not be treated as a defect. Do not change the application code. I will make the corrections myself after reviewing the plan.
+
+### AI Response
+
+The two defects are independent and can be corrected separately. Each correction should be followed by confirmation testing before the next one begins.
+
+#### Recommended Corrections
+
+| Defect | Recommended Correction | Confirmation Tests |
+|---|---|---|
+| Empty and whitespace-only tasks | Trim the input in `addTask` and return without adding a task when the trimmed value is empty. Optionally disable the Add button while the trimmed input is empty. | TW-04 (empty and whitespace), TM-07, TM-08 |
+| Malformed saved JSON | Wrap `JSON.parse` in the `useLocalStorage` initializer in a `try`/`catch` and return the initial value when parsing fails. | TW-10, TM-14 |
+
+#### Recommended Order
+
+1. Correct the empty-task validation first because it is a small change and has no effect on other files.
+2. Rerun TW-04, TM-07, and TM-08, then the full automated suite.
+3. Correct the malformed-JSON handling in the hook.
+4. Rerun TW-10 and TM-14, then the full automated suite.
+5. Run the full suite with coverage for the three selected files, `npm run lint`, and `npx tsc -b`.
+6. Update the status of each defect only after its confirmation tests pass.
+
+#### Side Effects and Risks
+
+- Blank tasks that were already saved in `localStorage` will not be removed by the validation fix. They must be cleared manually, or the application could filter out empty titles when loading.
+- Returning the initial value for malformed JSON hides the bad data and the next save overwrites it. Decide whether silently discarding the data is acceptable or whether the problem should be logged.
+- The `try`/`catch` adds a new branch to the hook. Add or keep a test for it so branch coverage stays at 100%.
+- Trimming changes the stored title for input such as " Buy milk ". Add a test that confirms the trimmed value is saved.
+- A correction should not change the Counter. Rerun CW-01 through CW-13 to confirm that the intentional Increment Twice behavior is preserved.
+
+#### Recommended Status Updates
+
+| Defect | After Correction | After Confirmation |
+|---|---|---|
+| Empty and whitespace-only tasks | Fixed | Closed once TW-04, TM-07, TM-08, and the regression suite pass |
+| Malformed saved JSON | Fixed | Closed once TW-10, TM-14, and the regression suite pass |
+
+### Evaluation and Application
+
+The response gave the corrections a clear order and tied each one to specific confirmation tests. I used the recommendations to write the plan of corrections in `DEFECT_MANAGEMENT.md`.
+
+| Recommendation | Decision | Application |
+|---|---|---|
+| Correct the two defects separately | Accepted | Each defect has its own correction, confirmation tests, and status |
+| Trim input and return early when empty | Accepted | Used as the recommended fix for the empty-task defect |
+| Disable the Add button for empty input | Accepted as optional | Listed as an optional improvement, not required for closing the defect |
+| Wrap `JSON.parse` in `try`/`catch` | Accepted | Used as the recommended fix for the malformed-JSON defect |
+| Decide whether to log discarded data | Noted | Left as an open decision for the team |
+| Handle blank tasks already in `localStorage` | Accepted | Documented as a side effect that requires manual clearing |
+| Keep branch coverage at 100% after adding `try`/`catch` | Accepted | Added to the confirmation checklist |
+| Rerun the Counter tests | Accepted | Included in the regression step so the Increment Twice demonstration stays unchanged |
+| Close defects only after confirmation | Accepted | Status changes follow the confirmation results |
+
+The AI response was reviewed against the defect reports, the test results in `WhiteBoxTesting.md` and `BlackBoxTesting.md`, and the test plan before it was used. The AI did not make any changes to the application code, and no defect was marked fixed or closed based on the AI response alone. Status changes depend on rerunning the tests.
+
+The plan of corrections is documented in:
+
+- [DEFECT_MANAGEMENT.md](DEFECT_MANAGEMENT.md)
