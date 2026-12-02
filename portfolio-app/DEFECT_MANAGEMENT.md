@@ -217,3 +217,5 @@ function addTask() {
 6. Run TM-01 to TM-18 again to make sure nothing else broke, including saving after a reload.
 7. Run `npm run lint` and `npx tsc -b` again.
 8. If everything passes, change the status to **Fixed**, then **Closed**.
+
+AI was used to reformat the information on this page for clarity and easier disection of the information.
