@@ -14,7 +14,7 @@ afterEach(() => {
     localStorage.removeItem('tasks');
 });
 
-const click = (name: string) => fireEvent.click(screen.getByRole('button', { name, exact: true }));
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const count = (value: number) => expect(screen.getByRole('heading', { name: `Counter: ${value}` })).toBeTruthy();
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
